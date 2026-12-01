@@ -1,0 +1,21 @@
+{
+  "name": "repolens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Paste a GitHub repo URL, get a plain-English explanation and a ranked list of concrete improvements.",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
