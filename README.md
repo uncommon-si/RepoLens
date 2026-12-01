@@ -70,7 +70,7 @@ The token is used only for the request you send it with and is never stored or l
 
 ## Limitations
 
-- Pattern-based detection is heuristic — expect occasional false positives (especially the "possible hardcoded credential" check); always review before applying fixes.
+- Pattern-based detection is heuristic — expect occasional false positives (especially the "possible hardcoded credential" check); always review before applying fixes. You can silence a specific line with a `repolens-ignore` comment.
 - Very large repositories (> ~60s to clone) are rejected.
 - Analysis is static; it does not run the project's code.
 

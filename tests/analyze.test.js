@@ -74,6 +74,16 @@ test('scanSourceFiles counts TODO markers and lines', () => {
   assert.ok(linesByFile['big.js'] > 800);
 });
 
+test('repolens-ignore comment suppresses findings on that line only', () => {
+  const sourceFiles = [
+    { path: 'a.js', content: 'eval(x); // repolens-ignore\n' },
+    { path: 'b.js', content: 'eval(x);\n' },
+  ];
+  const { issues } = scanSourceFiles(sourceFiles);
+  assert.ok(!issues.some((i) => i.file.startsWith('a.js')), 'suppressed line must not be flagged');
+  assert.ok(issues.some((i) => i.file === 'b.js:1'), 'other lines must still be flagged');
+});
+
 // ---------------------------------------------------------------------------
 // buildChecks / scoreReport / analyze
 // ---------------------------------------------------------------------------
