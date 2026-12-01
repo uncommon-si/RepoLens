@@ -14,7 +14,12 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      {/* suppressHydrationWarning: browser extensions (password managers,
+          translation tools, security suites…) often inject attributes into
+          <body> before React hydrates — e.g. bis_status, __processed_…. This
+          tells React to ignore attribute noise on this one element. It does NOT
+          hide real mismatches anywhere else in the app. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
