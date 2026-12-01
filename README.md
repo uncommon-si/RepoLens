@@ -16,7 +16,7 @@ RepoLens takes any public GitHub repository and produces:
 ## Tech stack
 
 - **Next.js 15** (App Router) + **React 19** — UI and API route
-- **git clone --depth 1** — repo content collection (no API rate limits)
+- **codeload tarball download** (with `git clone` fallback) — repo content collection: serverless-safe, no API rate limits
 - **GitHub REST API** — optional metadata (stars, description, topics)
 - **node:test** — unit tests for the analysis engine, zero test dependencies
 
@@ -44,13 +44,13 @@ lib/
   analyze.js          # pure analysis engine (no I/O — fully unit-tested)
   github.js           # clone, walk tree, read files, fetch metadata
   markdown.js         # report + README-draft renderers
-tests/                # node:test suites for lib/analyze.js
+tests/                # node:test suites for the engine + tarball extraction
 .github/workflows/    # CI: npm ci → npm test → npm build
 ```
 
 ## How the analysis works
 
-1. **Clone** the repo shallowly into a temp dir (works even when GitHub's anonymous API limit is exhausted; a token enables private repos and metadata).
+1. **Download** the repo as a `.tar.gz` from GitHub's codeload service (works on serverless hosts like Vercel that have no `git` binary, and is not subject to the REST API rate limit), with a shallow `git clone` as fallback. A token enables private repos and metadata.
 2. **Walk the tree**, skipping `node_modules`/build folders.
 3. **Read key files** (README, LICENSE, manifests, CI configs) plus a **sample of up to 40 source files** spread across the repo.
 4. **Run checks**: presence checks (tests, CI, license, lockfile…), content checks (env vars without `.env.example`), and risky-pattern scans (`eval`, shell interpolation, SQL concatenation, XSS sinks, hardcoded secrets).

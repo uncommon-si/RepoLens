@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { parseRepoUrl, analyze } from '../../../lib/analyze.js';
-import { cloneRepo, walkTree, readRepoFiles, fetchMeta, cleanupRepo } from '../../../lib/github.js';
+import { fetchRepo, walkTree, readRepoFiles, fetchMeta, cleanupRepo } from '../../../lib/github.js';
 import { buildReportMarkdown, buildReadmeDraft } from '../../../lib/markdown.js';
 
 export const runtime = 'nodejs';
@@ -25,7 +25,7 @@ export async function POST(request) {
 
   let dir;
   try {
-    dir = await cloneRepo({ ...parsed, token });
+    dir = await fetchRepo({ ...parsed, token });
     const tree = await walkTree(dir);
     const { files, sourceFiles } = await readRepoFiles(dir, tree);
     const meta = await fetchMeta({ ...parsed, token }); // never throws
