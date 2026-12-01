@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const SEV_ORDER = { high: 0, medium: 1, low: 2 };
 
@@ -59,6 +59,29 @@ export default function Home() {
   const [error, setError] = useState('');
   const [report, setReport] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [history, setHistory] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/history')
+      .then((r) => r.json())
+      .then((rows) => {
+        if (!cancelled) setHistory(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => {
+        if (!cancelled) setHistory([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function refreshHistory() {
+    fetch('/api/history')
+      .then((r) => r.json())
+      .then((rows) => setHistory(Array.isArray(rows) ? rows : []))
+      .catch(() => {});
+  }
 
   async function analyze(e) {
     e.preventDefault();
@@ -75,6 +98,7 @@ export default function Home() {
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
       setReport(data);
       setState('done');
+      refreshHistory();
     } catch (err) {
       setError(err.message);
       setState('error');
@@ -298,6 +322,51 @@ export default function Home() {
             </div>
           </section>
         </>
+      )}
+
+      {history !== null && history.length > 0 && (
+        <section className="section">
+          <h2>Recent analyses</h2>
+          <p className="hint">Saved automatically — track how repos improve over time.</p>
+          <div className="chips" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+            {history.map((row) => (
+              <a
+                key={row.id}
+                href={row.repo_url}
+                target="_blank"
+                rel="noreferrer"
+                className="chip"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  textDecoration: 'none',
+                  padding: '10px 14px',
+                }}
+              >
+                <span>
+                  <b>
+                    {row.owner}/{row.repo}
+                  </b>
+                  <span style={{ marginLeft: 10, fontSize: 12 }}>
+                    {new Date(row.created_at).toLocaleDateString()} · {row.issue_count} issue
+                    {row.issue_count === 1 ? '' : 's'}
+                  </span>
+                </span>
+                <span
+                  className="sev"
+                  style={{
+                    background:
+                      row.score >= 80 ? 'rgba(63,214,140,0.15)' : row.score >= 60 ? 'rgba(255,180,84,0.15)' : 'rgba(255,92,114,0.15)',
+                    color: row.score >= 80 ? 'var(--good)' : row.score >= 60 ? 'var(--medium)' : 'var(--high)',
+                  }}
+                >
+                  {row.score}/100 · {row.grade}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
       )}
 
       <footer>

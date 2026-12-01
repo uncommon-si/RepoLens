@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { parseRepoUrl, analyze } from '../../../lib/analyze.js';
 import { fetchRepo, walkTree, readRepoFiles, fetchMeta, cleanupRepo } from '../../../lib/github.js';
 import { buildReportMarkdown, buildReadmeDraft } from '../../../lib/markdown.js';
+import { saveAnalysis } from '../../../lib/supabase.js';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -33,6 +34,7 @@ export async function POST(request) {
     const report = analyze({ ...parsed, meta, tree, files, sourceFiles });
     report.readmeDraft = buildReadmeDraft(report);
     report.markdown = buildReportMarkdown(report);
+    await saveAnalysis(report); // history is best-effort — never block the response
     return NextResponse.json(report);
   } catch (err) {
     const raw = String(err.message ?? 'Analysis failed.');

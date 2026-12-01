@@ -12,6 +12,7 @@ RepoLens takes any public GitHub repository and produces:
 - **Strengths** — what the repo already does well
 - **A starter README scaffold** generated from the detected stack
 - **Copy / download the report as Markdown**
+- **Analysis history** (Supabase) — every run is saved so you can track scores over time
 
 ## Tech stack
 
@@ -42,8 +43,9 @@ app/                  # Next.js UI + the /api/analyze route
   page.js             # single-page UI
 lib/
   analyze.js          # pure analysis engine (no I/O — fully unit-tested)
-  github.js           # clone, walk tree, read files, fetch metadata
+  github.js           # fetch repo (tarball), walk tree, read files, metadata
   markdown.js         # report + README-draft renderers
+  supabase.js         # analysis history (PostgREST client, degrades gracefully)
 tests/                # node:test suites for the engine + tarball extraction
 .github/workflows/    # CI: npm ci → npm test → npm build
 ```
@@ -61,6 +63,8 @@ tests/                # node:test suites for the engine + tarball extraction
 | Variable       | Required | Purpose                                                        |
 | -------------- | -------- | -------------------------------------------------------------- |
 | `GITHUB_TOKEN` | No       | Raises GitHub API rate limit 60 → 5000/hr; enables private repos |
+| `SUPABASE_URL` | No       | Supabase project URL — enables analysis history                |
+| `SUPABASE_KEY` | No       | Supabase publishable key (server-side use only)                |
 
 The token is used only for the request you send it with and is never stored or logged.
 
