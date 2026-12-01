@@ -28,10 +28,10 @@ body {
 body {
   background:
     radial-gradient(1200px 500px at 80% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
-    radial-gradient(900px 420px at 10% -10%, rgba(76, 201, 240, 0.12), transparent 55%),
-    var(--bg);
+    radial-gradient(900px 420px at 10% -10%, rgba(76, 201, 240, 0.12), transparent 55%), var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.55;
   min-height: 100vh;
 }
@@ -124,7 +124,9 @@ button {
   padding: 13px 22px;
   color: white;
   background: linear-gradient(92deg, var(--accent), #5a7dff);
-  transition: transform 0.12s ease, opacity 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    opacity 0.12s ease;
 }
 
 button:hover {

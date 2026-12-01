@@ -16,7 +16,10 @@ import {
 test('parseRepoUrl accepts common GitHub URL shapes', () => {
   assert.deepEqual(parseRepoUrl('https://github.com/owner/repo'), { owner: 'owner', repo: 'repo' });
   assert.deepEqual(parseRepoUrl('github.com/owner/repo'), { owner: 'owner', repo: 'repo' });
-  assert.deepEqual(parseRepoUrl('https://github.com/owner/repo.git'), { owner: 'owner', repo: 'repo' });
+  assert.deepEqual(parseRepoUrl('https://github.com/owner/repo.git'), {
+    owner: 'owner',
+    repo: 'repo',
+  });
   assert.deepEqual(parseRepoUrl('https://github.com/owner/repo/tree/main/src'), {
     owner: 'owner',
     repo: 'repo',
@@ -81,7 +84,10 @@ test('repolens-ignore comment suppresses findings on that line only', () => {
   ];
   const { issues } = scanSourceFiles(sourceFiles);
   assert.ok(!issues.some((i) => i.file.startsWith('a.js')), 'suppressed line must not be flagged');
-  assert.ok(issues.some((i) => i.file === 'b.js:1'), 'other lines must still be flagged');
+  assert.ok(
+    issues.some((i) => i.file === 'b.js:1'),
+    'other lines must still be flagged'
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -104,7 +110,11 @@ const goodTree = [
 const goodFiles = {
   'README.md':
     '# Demo\n\nA demo project.\n\n## Getting started\n\nnpm install\n\n## Usage\n\nUse it like this.\n',
-  'package.json': JSON.stringify({ name: 'demo', scripts: { test: 'node --test' }, engines: { node: '>=18' } }),
+  'package.json': JSON.stringify({
+    name: 'demo',
+    scripts: { test: 'node --test' },
+    engines: { node: '>=18' },
+  }),
   'src/index.js': 'export const add = (a, b) => a + b;\n',
 };
 
@@ -123,20 +133,29 @@ test('buildChecks prefers the root README over ones in subfolders', () => {
   ];
   const files = {
     // Root README is complete and long enough; examples/README.md is a stub with no sections.
-    'Readme.md': '# Demo\n\nA demo project.\n\n## Getting started\n\nnpm install\n\n## Usage\n\nCall it like this.\n'.repeat(5),
+    'Readme.md':
+      '# Demo\n\nA demo project.\n\n## Getting started\n\nnpm install\n\n## Usage\n\nCall it like this.\n'.repeat(
+        5
+      ),
     'examples/README.md': '# Examples\n',
     'index.js': 'export default 1;\n',
   };
   const { issues } = buildChecks({ tree, files, sourceFiles: [] });
   // If the stub were picked, "thin-readme"/"readme-sections" would fire for it.
-  assert.ok(!issues.some((i) => i.id === 'thin-readme' || i.id === 'readme-sections'),
-    'root README should be the one evaluated');
+  assert.ok(
+    !issues.some((i) => i.id === 'thin-readme' || i.id === 'readme-sections'),
+    'root README should be the one evaluated'
+  );
 });
 
 test('buildChecks: bare repo gets high-severity issues for license, readme, tests', () => {
   const tree = [{ path: 'index.js', size: 100 }];
   const files = { 'index.js': 'console.log("hi");\n' };
-  const { issues } = buildChecks({ tree, files, sourceFiles: [{ path: 'index.js', content: files['index.js'] }] });
+  const { issues } = buildChecks({
+    tree,
+    files,
+    sourceFiles: [{ path: 'index.js', content: files['index.js'] }],
+  });
   const ids = issues.map((i) => i.id);
   assert.ok(ids.includes('missing-license'));
   assert.ok(ids.includes('missing-readme'));
@@ -147,7 +166,11 @@ test('buildChecks: bare repo gets high-severity issues for license, readme, test
 test('issues are sorted highest severity first', () => {
   const tree = [{ path: 'index.js', size: 100 }];
   const files = { 'index.js': 'eval(x);\n' };
-  const { issues } = buildChecks({ tree, files, sourceFiles: [{ path: 'index.js', content: files['index.js'] }] });
+  const { issues } = buildChecks({
+    tree,
+    files,
+    sourceFiles: [{ path: 'index.js', content: files['index.js'] }],
+  });
   const rank = { high: 0, medium: 1, low: 2 };
   for (let i = 1; i < issues.length; i++) {
     assert.ok(rank[issues[i - 1].severity] <= rank[issues[i].severity], 'issues out of order');
@@ -166,7 +189,17 @@ test('analyze returns a complete report shape', () => {
   const report = analyze({
     owner: 'acme',
     repo: 'demo',
-    meta: { ok: true, data: { description: 'A demo.', stars: 5, forks: 1, topics: [], license: 'MIT', pushedAt: '2026-01-01T00:00:00Z' } },
+    meta: {
+      ok: true,
+      data: {
+        description: 'A demo.',
+        stars: 5,
+        forks: 1,
+        topics: [],
+        license: 'MIT',
+        pushedAt: '2026-01-01T00:00:00Z',
+      },
+    },
     tree: goodTree,
     files: goodFiles,
     sourceFiles: [],

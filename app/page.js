@@ -128,7 +128,15 @@ export default function Home() {
         <div className="logo">
           <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
             <circle cx="27" cy="27" r="13" fill="none" stroke="#7c5cff" strokeWidth="6" />
-            <line x1="37" y1="37" x2="52" y2="52" stroke="#7c5cff" strokeWidth="7" strokeLinecap="round" />
+            <line
+              x1="37"
+              y1="37"
+              x2="52"
+              y2="52"
+              stroke="#7c5cff"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
           </svg>
           RepoLens
         </div>
@@ -328,7 +336,10 @@ export default function Home() {
         <section className="section">
           <h2>Recent analyses</h2>
           <p className="hint">Saved automatically — track how repos improve over time.</p>
-          <div className="chips" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+          <div
+            className="chips"
+            style={{ flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}
+          >
             {history.map((row) => (
               <a
                 key={row.id}
@@ -357,8 +368,17 @@ export default function Home() {
                   className="sev"
                   style={{
                     background:
-                      row.score >= 80 ? 'rgba(63,214,140,0.15)' : row.score >= 60 ? 'rgba(255,180,84,0.15)' : 'rgba(255,92,114,0.15)',
-                    color: row.score >= 80 ? 'var(--good)' : row.score >= 60 ? 'var(--medium)' : 'var(--high)',
+                      row.score >= 80
+                        ? 'rgba(63,214,140,0.15)'
+                        : row.score >= 60
+                          ? 'rgba(255,180,84,0.15)'
+                          : 'rgba(255,92,114,0.15)',
+                    color:
+                      row.score >= 80
+                        ? 'var(--good)'
+                        : row.score >= 60
+                          ? 'var(--medium)'
+                          : 'var(--high)',
                   }}
                 >
                   {row.score}/100 · {row.grade}

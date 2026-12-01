@@ -80,6 +80,11 @@ The token is used only for the request you send it with and is never stored or l
 - [ ] Historical comparison ("did this repo improve since last scan?")
 - [ ] Support for GitLab / Bitbucket URLs
 
+## Contributing
+
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for
+setup, the check suite, and guidelines (new detection patterns are especially welcome!).
+
 ## License
 
 [MIT](LICENSE)
