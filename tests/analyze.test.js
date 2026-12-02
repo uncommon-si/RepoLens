@@ -31,10 +31,10 @@ test('parseRepoUrl accepts common GitHub URL shapes', () => {
   });
 });
 
-test('parseRepoUrl rejects non-GitHub input with a friendly error', () => {
-  assert.throws(() => parseRepoUrl('https://gitlab.com/owner/repo'), /does not look like a GitHub/);
-  assert.throws(() => parseRepoUrl('not a url'), /does not look like a GitHub/);
-  assert.throws(() => parseRepoUrl(''), /does not look like a GitHub/);
+test('parseRepoUrl rejects non-GitHub input with a machine-readable code', () => {
+  assert.throws(() => parseRepoUrl('https://gitlab.com/owner/repo'), /invalid-repo-url/);
+  assert.throws(() => parseRepoUrl('not a url'), /invalid-repo-url/);
+  assert.throws(() => parseRepoUrl(''), /invalid-repo-url/);
 });
 
 // ---------------------------------------------------------------------------

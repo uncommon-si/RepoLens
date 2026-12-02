@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import CopyBox from './copy-box';
+import { parseRepoUrl } from '../lib/analyze.js';
 
 const SEV_ORDER = { high: 0, medium: 1, low: 2 };
 
@@ -92,6 +93,11 @@ export default function Home() {
 
   async function analyze(e) {
     e.preventDefault();
+    try {
+      parseRepoUrl(url);
+    } catch {
+      return; // unusable input: stay silent — no error message by design
+    }
     setState('loading');
     setError('');
     setReport(null);
@@ -102,6 +108,10 @@ export default function Home() {
         body: JSON.stringify({ url, token: token || undefined }),
       });
       const data = await res.json();
+      if (res.status === 400) {
+        setState('idle'); // validation issues produce no message at all
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
       setReport(data);
       setState('done');
