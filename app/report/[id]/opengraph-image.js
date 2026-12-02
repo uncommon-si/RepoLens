@@ -27,13 +27,16 @@ export default async function Image({ params }) {
         fontFamily: 'sans-serif',
       }}
     >
-      <div style={{ fontSize: 36, color: '#98a2b8', letterSpacing: 4 }}>REPOLENS</div>
-      <div style={{ fontSize: 64, marginTop: 16 }}>{name}</div>
+      <div style={{ display: 'flex', fontSize: 36, color: '#98a2b8', letterSpacing: 4 }}>
+        REPOLENS
+      </div>
+      <div style={{ display: 'flex', fontSize: 64, marginTop: 16 }}>{name}</div>
       <div style={{ display: 'flex', alignItems: 'baseline', marginTop: 40 }}>
-        <div style={{ fontSize: 160, fontWeight: 800, color }}>{score}</div>
-        <div style={{ fontSize: 60, color: '#98a2b8', marginLeft: 16 }}>/ 100</div>
+        <div style={{ display: 'flex', fontSize: 160, fontWeight: 800, color }}>{score}</div>
+        <div style={{ display: 'flex', fontSize: 60, color: '#98a2b8', marginLeft: 16 }}>/ 100</div>
         <div
           style={{
+            display: 'flex',
             fontSize: 56,
             fontWeight: 800,
             color: '#0b0e14',
@@ -46,7 +49,7 @@ export default async function Image({ params }) {
           {grade}
         </div>
       </div>
-      <div style={{ fontSize: 34, color: '#98a2b8', marginTop: 40 }}>
+      <div style={{ display: 'flex', fontSize: 34, color: '#98a2b8', marginTop: 40 }}>
         Analyze your own repo → repo-lens-ecru.vercel.app
       </div>
     </div>,
