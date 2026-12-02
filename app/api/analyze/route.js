@@ -34,7 +34,7 @@ export async function POST(request) {
     const report = analyze({ ...parsed, meta, tree, files, sourceFiles });
     report.readmeDraft = buildReadmeDraft(report);
     report.markdown = buildReportMarkdown(report);
-    await saveAnalysis(report); // history is best-effort — never block the response
+    report.shareId = await saveAnalysis(report); // history is best-effort — never block the response
     return NextResponse.json(report);
   } catch (err) {
     const raw = String(err.message ?? 'Analysis failed.');

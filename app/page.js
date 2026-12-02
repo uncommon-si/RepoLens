@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import CopyBox from './copy-box';
 
 const SEV_ORDER = { high: 0, medium: 1, low: 2 };
 
@@ -62,6 +63,12 @@ export default function Home() {
   const [history, setHistory] = useState(null);
 
   useEffect(() => {
+    // Prefill the input from /?url=https://github.com/owner/repo (share links use this).
+    const fromQuery = new URLSearchParams(window.location.search).get('url');
+    if (fromQuery) setUrl(fromQuery);
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     fetch('/api/history')
       .then((r) => r.json())
@@ -121,6 +128,14 @@ export default function Home() {
     a.click();
     URL.revokeObjectURL(a.href);
   }
+
+  const shareUrl = report?.shareId
+    ? `${typeof window !== 'undefined' ? window.location.origin : ''}/report/${report.shareId}`
+    : '';
+  const badgeMarkdown =
+    report && typeof window !== 'undefined'
+      ? `[![RepoLens score](${window.location.origin}/badge/${report.repo.owner}/${report.repo.name})](${shareUrl})`
+      : '';
 
   return (
     <main className="wrap">
@@ -330,6 +345,24 @@ export default function Home() {
             </div>
           </section>
         </>
+      )}
+
+      {state === 'done' && report && (
+        <section className="section">
+          <h2>Spread the word</h2>
+          <p className="hint">
+            This report has a permanent public link, and your repo can show its live score in a
+            README badge — both update automatically when you re-analyze.
+          </p>
+          {report.shareId ? (
+            <>
+              <CopyBox text={shareUrl} label="Copy shareable report link" />
+              <CopyBox text={badgeMarkdown} label="Copy README badge" />
+            </>
+          ) : (
+            <p className="hint">History is not configured, so share links are unavailable.</p>
+          )}
+        </section>
       )}
 
       {history !== null && history.length > 0 && (

@@ -1,0 +1,68 @@
+name: RepoLens
+description: Analyze your repository with RepoLens and post the score to the job summary
+branding:
+  icon: search
+  color: purple
+
+inputs:
+  repo_url:
+    description: 'GitHub repo to analyze (defaults to the current repository)'
+    required: false
+    default: ''
+  min_score:
+    description: 'Fail the job if the score is below this number (0-100)'
+    required: false
+    default: ''
+  api_base:
+    description: 'RepoLens deployment URL'
+    required: false
+    default: 'https://repo-lens-ecru.vercel.app'
+  github_token:
+    description: 'Optional GitHub token (private repos / metadata rate limits)'
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: 'The health score (0-100)'
+    value: ${{ steps.analyze.outputs.score }}
+
+runs:
+  using: composite
+  steps:
+    - id: analyze
+      shell: bash
+      env:
+        TARGET_REPO: ${{ inputs.repo_url }}
+        MIN_SCORE: ${{ inputs.min_score }}
+        API_BASE: ${{ inputs.api_base }}
+        GH_TOKEN_INPUT: ${{ inputs.github_token }}
+      run: |
+        set -euo pipefail
+        REPO_URL="${TARGET_REPO:-${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}}"
+        echo "Analyzing ${REPO_URL} with RepoLens..."
+        PAYLOAD=$(GH_TOKEN_INPUT="$GH_TOKEN_INPUT" REPO_URL="$REPO_URL" node -e 'console.log(JSON.stringify({ url: process.env.REPO_URL, token: process.env.GH_TOKEN_INPUT || undefined }))')
+        curl -sf -X POST "${API_BASE}/api/analyze" -H 'Content-Type: application/json' -d "$PAYLOAD" -o "${RUNNER_TEMP}/repolens.json"
+        MIN_SCORE="$MIN_SCORE" SUMMARY_FILE="$GITHUB_STEP_SUMMARY" OUT_FILE="$GITHUB_OUTPUT" node -e '
+          const fs = require("fs");
+          const r = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/repolens.json", "utf8"));
+          if (r.error) { console.error("RepoLens: " + r.error); process.exit(1); }
+          const lines = [
+            "## RepoLens: " + r.score.value + "/100 (" + r.score.grade + ")",
+            "",
+            r.summary || "",
+            "",
+            "**Strengths:** " + r.strengths.length + " · **Improvements:** " + r.issues.length,
+          ];
+          for (const i of r.issues.slice(0, 5)) {
+            lines.push("- [" + i.severity.toUpperCase() + "] " + i.title + " (`" + i.file + "`)");
+          }
+          if (process.env.SUMMARY_FILE) fs.appendFileSync(process.env.SUMMARY_FILE, lines.join("\n") + "\n");
+          console.log(lines.join("\n"));
+          if (process.env.OUT_FILE) fs.appendFileSync(process.env.OUT_FILE, "score=" + r.score.value + "\n");
+          const min = Number(process.env.MIN_SCORE);
+          if (process.env.MIN_SCORE !== "" && r.score.value < min) {
+            console.error("Score " + r.score.value + " is below the required minimum of " + min);
+            process.exit(1);
+          }
+        '

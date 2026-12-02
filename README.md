@@ -80,6 +80,41 @@ The token is used only for the request you send it with and is never stored or l
 - [ ] Historical comparison ("did this repo improve since last scan?")
 - [ ] Support for GitLab / Bitbucket URLs
 
+## Spread the word
+
+RepoLens grows through what it produces — no marketing required:
+
+- **README badge** (updates automatically after every analysis):
+  ```markdown
+  [![RepoLens score](https://repo-lens-ecru.vercel.app/badge/OWNER/REPO)](https://repo-lens-ecru.vercel.app/report/REPORT_ID)
+  ```
+- **Shareable reports** — every analysis gets a permanent public URL with a
+  rich link preview. Share reports in PRs, reviews, and applications; the
+  footer link recruits the next user.
+- **GitHub Action** — print the score in every PR's job summary
+  ([usage](#use-the-github-action)):
+  ```yaml
+  - uses: uncommon-si/RepoLens@main
+    with:
+      min_score: '80' # optional gate
+  ```
+
+### Use the GitHub Action
+
+```yaml
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: uncommon-si/RepoLens@main
+        with:
+          min_score: '80'
+```
+
+The action posts the score and top improvements to the job summary, sets a
+`score` output, and fails when the score drops below `min_score`.
+
 ## Contributing
 
 Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for
